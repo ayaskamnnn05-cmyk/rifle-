@@ -1,0 +1,27 @@
+name: Build RifleScope
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get MinHook
+        run: git clone --depth 1 --branch v1.3.4 https://github.com/TsudaKageyu/minhook.git minhook
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Compile
+        shell: cmd
+        run: cl /nologo /O2 /MT /LD /EHsc /Iminhook\include dllmain.cpp minhook\src\*.c minhook\src\hde\hde32.c /link /OUT:RifleScope.asi user32.lib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RifleScope
+          path: RifleScope.asi
